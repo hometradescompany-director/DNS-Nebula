@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "repository": "hometradescompany-director/architecture-guardian-bot",
+      "commit": "99d71999c3ab9f44622a15f9a307f37aaf898033",
+      "role": "original DNS Link Layer",
+      "paths": [
+        ".agents/skills/dns-link-layer/SKILL.md"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/architecture-guardian-bot",
+      "commit": "3b61da814a797bb9af2200231720bec770498fe4",
+      "role": "restored Skills Foundry ancestry",
+      "paths": [
+        ".agents/skills/dns-link-layer/SKILL.md",
+        ".agents/skills/federation-evidence-verifier/SKILL.md"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/onsite-hero-app",
+      "commit": "8378859b46565fa7cb35b0a7e365446c4f1fed26",
+      "role": "DNS resolution guard",
+      "paths": [
+        "src/modules/steward-research/lib/fetch-adapter.server.ts"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/onsite-hero-app",
+      "commit": "d837dfdd54f41cc471ebdd2eb7533d57dcf9ad67",
+      "role": "HALO topology",
+      "paths": [
+        "docs/architecture/halo-topology.md"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/atlas",
+      "commit": "f64f56e33c8107923a1735ebb8c9616cb9b2cabb",
+      "role": "harmonic topology research seed",
+      "paths": [
+        "docs/seeds/harmonic-topology-coherence-dynamics.md"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/Swarm-Home-Hub",
+      "commit": "76142673d3bbf6be07316c5970f2b279d4845337",
+      "role": "federation continuity",
+      "paths": [
+        "docs/federation-continuity.md",
+        ".github/workflows/federation-promotion-intake.yml"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/atlas",
+      "commit": "2fe887e0d3c8f5bb3c654469a69468f17734bfad",
+      "role": "federated control evidence",
+      "paths": [
+        "docs/superpowers/specs/2026-12-21-federated-control-evidence-design.md",
+        "scripts/control-evidence/generate.mjs"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/atlas",
+      "commit": "73e2c48db96712e4922100030ab7d18eea02c42a",
+      "role": "product identity and genome projection",
+      "paths": [
+        "src/modules/software/genome.ts"
+      ]
+    },
+    {
+      "repository": "hometradescompany-director/swarm-hub-control",
+      "pullRequest": 3,
+      "role": "Cloudflare Workers read-only provider adapter and linked Witness receipts",
+      "status": "source-inspected; unmerged; deployment unverified",
+      "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+      "paths": [
+        "src/modules/providers/provider.ts",
+        "src/modules/providers/provider.functions.ts",
+        "src/modules/providers/witness-hash.ts",
+        "src/modules/providers/witness-absence.ts",
+        "ops/providers/README.md"
+      ],
+      "previousObservation": {
+        "status": "inaccessible; unverified",
+        "reason": "GitHub returned 404 during initial inventory"
+      }
+    }
+  ],
+  "inspectionReceipt": {
+    "date": "2026-12-27",
+    "scope": "Pinned source retrieval; not deployment, identity or authorization verification",
+    "files": [
+      {
+        "repository": "hometradescompany-director/architecture-guardian-bot",
+        "commit": "99d71999c3ab9f44622a15f9a307f37aaf898033",
+        "path": ".agents/skills/dns-link-layer/SKILL.md",
+        "blob": "9683f2be7cebd91e1bf9dba24491e41a76179e35"
+      },
+      {
+        "repository": "hometradescompany-director/architecture-guardian-bot",
+        "commit": "3b61da814a797bb9af2200231720bec770498fe4",
+        "path": ".agents/skills/dns-link-layer/SKILL.md",
+        "blob": "9683f2be7cebd91e1bf9dba24491e41a76179e35"
+      },
+      {
+        "repository": "hometradescompany-director/architecture-guardian-bot",
+        "commit": "3b61da814a797bb9af2200231720bec770498fe4",
+        "path": ".agents/skills/federation-evidence-verifier/SKILL.md",
+        "blob": "0087743cd5263f5736cd0a53d9002a357d91582a"
+      },
+      {
+        "repository": "hometradescompany-director/onsite-hero-app",
+        "commit": "8378859b46565fa7cb35b0a7e365446c4f1fed26",
+        "path": "src/modules/steward-research/lib/fetch-adapter.server.ts",
+        "blob": "bea0bb778833511452f036e02afd4ad027f952d1"
+      },
+      {
+        "repository": "hometradescompany-director/onsite-hero-app",
+        "commit": "d837dfdd54f41cc471ebdd2eb7533d57dcf9ad67",
+        "path": "docs/architecture/halo-topology.md",
+        "blob": "7efe93124c4f6c146ec07d2f0df766dab86c69d9"
+      },
+      {
+        "repository": "hometradescompany-director/atlas",
+        "commit": "f64f56e33c8107923a1735ebb8c9616cb9b2cabb",
+        "path": "docs/seeds/harmonic-topology-coherence-dynamics.md",
+        "blob": "101f24297e06b1faeb94b9846150a3749a577320"
+      },
+      {
+        "repository": "hometradescompany-director/Swarm-Home-Hub",
+        "commit": "76142673d3bbf6be07316c5970f2b279d4845337",
+        "path": "docs/federation-continuity.md",
+        "blob": "b1a62fec45068f9320daf3dc78a34261bf5e27f3"
+      },
+      {
+        "repository": "hometradescompany-director/Swarm-Home-Hub",
+        "commit": "76142673d3bbf6be07316c5970f2b279d4845337",
+        "path": ".github/workflows/federation-promotion-intake.yml",
+        "blob": "04801ce9b849bf7211d0e0c2c66c34da6f3a4346"
+      },
+      {
+        "repository": "hometradescompany-director/atlas",
+        "commit": "2fe887e0d3c8f5bb3c654469a69468f17734bfad",
+        "path": "docs/superpowers/specs/2026-12-21-federated-control-evidence-design.md",
+        "blob": "69d52b73a7de59c044934fe93e62cdd407023fa0"
+      },
+      {
+        "repository": "hometradescompany-director/atlas",
+        "commit": "2fe887e0d3c8f5bb3c654469a69468f17734bfad",
+        "path": "scripts/control-evidence/generate.mjs",
+        "blob": "a6e3faaf0afcfcbdc074c2e9d911c751b437b581"
+      },
+      {
+        "repository": "hometradescompany-director/atlas",
+        "commit": "73e2c48db96712e4922100030ab7d18eea02c42a",
+        "path": "src/modules/software/genome.ts",
+        "blob": "1dbec7905d48336f92bce08c16e3fc6bea188b0b"
+      },
+      {
+        "repository": "hometradescompany-director/swarm-hub-control",
+        "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+        "path": "src/modules/providers/provider.ts",
+        "blob": "8bab64c64d6feb8c62606d6e4d53162d7476b03b"
+      },
+      {
+        "repository": "hometradescompany-director/swarm-hub-control",
+        "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+        "path": "src/modules/providers/provider.functions.ts",
+        "blob": "8e01233df769fb365ce2829a6299bd57c1577a9d"
+      },
+      {
+        "repository": "hometradescompany-director/swarm-hub-control",
+        "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+        "path": "src/modules/providers/witness-hash.ts",
+        "blob": "ef3d5641ee67def0b1d805a2fda384f4b6f9f891"
+      },
+      {
+        "repository": "hometradescompany-director/swarm-hub-control",
+        "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+        "path": "src/modules/providers/witness-absence.ts",
+        "blob": "2ead41975bc0cd6bf353ddf9ebb89eb193d439c7"
+      },
+      {
+        "repository": "hometradescompany-director/swarm-hub-control",
+        "commit": "1e81f75b8bcf4e1f14ad15680b9cd4c3145db02c",
+        "path": "ops/providers/README.md",
+        "blob": "062a10637a4054603734f6f425a46fb587baf4f6"
+      }
+    ]
+  }
+}

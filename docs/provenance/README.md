@@ -1,0 +1,7 @@
+# Provenance and evidence boundaries
+
+The machine-readable [ancestry manifest](ancestry.json) records the exact supplied revisions and accessible supporting paths. This is a source inventory, not evidence that any topology or DNS record is deployed. The request names `endless-technologies.tech` and `swarmhomehub.life` as the initial real-world context; no DNS or ownership verification was performed.
+
+The DNS Link Layer emphasizes inventory and approval, not automatic federation. HALO is doctrine/simulation; Atlas harmonic research is explicitly non-authoritative. The Atlas genome and control-evidence sources retain typed evidence and non-authoritative projection. Swarm continuity calls for local review and opt-in. The onsite DNS guard is an HTTP-fetch safeguard with documented limitations, not a federation resolver. These sources informed boundaries; their code was not copied.
+
+The initial inventory could not inspect `swarm-hub-control` PR #3 (GitHub returned 404). The 2026-12-27 review retrieved its exact unmerged head and five supporting paths, as well as eleven paths from the original eight pinned source revisions. The manifest retains the previous unavailable observation and the source blob identifiers. PR #3 contains a read-only Cloudflare Workers deployment-list adapter and linked Witness evidence/typed absence handling; this is adjacent ancestry, not a DNS provider implementation or evidence of deployment. No upstream code was copied and no live provider was contacted.

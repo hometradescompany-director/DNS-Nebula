@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            object_format=sha1
+          elif [[ "$GITHUB_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            object_format=sha256
+          else
+            echo "Unsupported Git object ID" >&2
+            exit 1
+          fi
+          git init --quiet --object-format="$object_format" .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git -c protocol.version=2 fetch --depth=2 --no-tags origin "$GITHUB_REF"
+          test "$(git rev-parse --verify FETCH_HEAD)" = "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test

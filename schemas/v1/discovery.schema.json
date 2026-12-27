@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dns-nebula.invalid/schemas/v1/discovery.schema.json",
+  "title": "DNS Nebula v1 TXT discovery record",
+  "oneOf": [
+    {
+      "type": "object", "required": ["version", "type", "id"],
+      "properties": { "version": { "const": 1 }, "type": { "const": "node" }, "id": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    {
+      "type": "object", "required": ["version", "type", "id", "from", "to", "relation", "attributedTo"],
+      "properties": {
+        "version": { "const": 1 }, "type": { "const": "edge" }, "id": { "type": "string", "minLength": 1 },
+        "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 },
+        "relation": { "type": "string", "minLength": 1 }, "attributedTo": { "type": "string", "minLength": 1 },
+        "expiresAt": { "type": "string", "format": "date-time" }, "revokedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object", "required": ["version", "type", "domain"],
+      "properties": { "version": { "const": 1 }, "type": { "const": "delegation" }, "domain": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    {
+      "type": "object", "required": ["version", "type", "url", "sha256"],
+      "properties": {
+        "version": { "const": 1 }, "type": { "const": "manifest" },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "additionalProperties": false
+    }
+  ]
+}
