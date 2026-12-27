@@ -33,7 +33,7 @@ export function coordinateLabel(coordinate: Coordinate): string {
 
 export type DiscoveryRecord =
   | { version: 1; type: "node"; id: string }
-  | { version: 1; type: "edge"; id: string; from: string; to: string; relation: string }
+  | { version: 1; type: "edge"; id: string; from: string; to: string; relation: string; attributedTo: string; expiresAt?: string; revokedAt?: string }
   | { version: 1; type: "delegation"; domain: string }
   | { version: 1; type: "manifest"; url: string; sha256: string };
 
@@ -45,14 +45,27 @@ export function validateRecord(value: unknown): DiscoveryRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("Invalid record");
   const r = value as Record<string, unknown>;
   if (r.version !== 1) throw new Error("Unsupported record version");
-  if (r.type === "node" && nonempty(r.id)) domain(r.id);
-  else if (r.type === "edge" && nonempty(r.id) && nonempty(r.from) && nonempty(r.to) && nonempty(r.relation)) {
-    domain(r.from); domain(r.to);
-  } else if (r.type === "delegation" && nonempty(r.domain)) domain(r.domain);
+  let allowed: string[];
+  if (r.type === "node" && nonempty(r.id)) {
+    domain(r.id);
+    allowed = ["version", "type", "id"];
+  }
+  else if (r.type === "edge" && nonempty(r.id) && nonempty(r.from) && nonempty(r.to) && nonempty(r.relation) && nonempty(r.attributedTo)) {
+    domain(r.from); domain(r.to); domain(r.attributedTo);
+    for (const field of ["expiresAt", "revokedAt"]) {
+      if (r[field] !== undefined && (typeof r[field] !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(r[field]) || !Number.isFinite(Date.parse(r[field])))) throw new Error("Invalid record time");
+    }
+    allowed = ["version", "type", "id", "from", "to", "relation", "attributedTo", "expiresAt", "revokedAt"];
+  } else if (r.type === "delegation" && nonempty(r.domain)) {
+    domain(r.domain);
+    allowed = ["version", "type", "domain"];
+  }
   else if (r.type === "manifest" && nonempty(r.url) && typeof r.sha256 === "string" && /^[a-f0-9]{64}$/u.test(r.sha256)) {
     const url = new URL(r.url);
     if (url.protocol !== "https:" || url.username || url.password || url.hash) throw new Error("Invalid manifest URL");
+    allowed = ["version", "type", "url", "sha256"];
   } else throw new Error("Invalid discovery record");
+  if (Object.keys(r).some(key => !allowed.includes(key))) throw new Error("Unknown discovery field");
   return value as DiscoveryRecord;
 }
 

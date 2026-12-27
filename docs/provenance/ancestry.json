@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "sources": [
+    { "repository": "hometradescompany-director/architecture-guardian-bot", "commit": "99d71999c3ab9f44622a15f9a307f37aaf898033", "role": "original DNS Link Layer", "paths": [".agents/skills/dns-link-layer/SKILL.md"] },
+    { "repository": "hometradescompany-director/architecture-guardian-bot", "commit": "3b61da814a797bb9af2200231720bec770498fe4", "role": "restored Skills Foundry ancestry", "paths": [".agents/skills/dns-link-layer/SKILL.md", ".agents/skills/federation-evidence-verifier/SKILL.md"] },
+    { "repository": "hometradescompany-director/onsite-hero-app", "commit": "8378859b46565fa7cb35b0a7e365446c4f1fed26", "role": "DNS resolution guard", "paths": ["src/modules/steward-research/lib/fetch-adapter.server.ts"] },
+    { "repository": "hometradescompany-director/onsite-hero-app", "commit": "d837dfdd54f41cc471ebdd2eb7533d57dcf9ad67", "role": "HALO topology", "paths": ["docs/architecture/halo-topology.md"] },
+    { "repository": "hometradescompany-director/atlas", "commit": "f64f56e33c8107923a1735ebb8c9616cb9b2cabb", "role": "harmonic topology research seed", "paths": ["docs/seeds/harmonic-topology-coherence-dynamics.md"] },
+    { "repository": "hometradescompany-director/Swarm-Home-Hub", "commit": "76142673d3bbf6be07316c5970f2b279d4845337", "role": "federation continuity", "paths": ["docs/federation-continuity.md", ".github/workflows/federation-promotion-intake.yml"] },
+    { "repository": "hometradescompany-director/atlas", "commit": "2fe887e0d3c8f5bb3c654469a69468f17734bfad", "role": "federated control evidence", "paths": ["docs/superpowers/specs/2026-12-21-federated-control-evidence-design.md", "scripts/control-evidence/generate.mjs"] },
+    { "repository": "hometradescompany-director/atlas", "commit": "73e2c48db96712e4922100030ab7d18eea02c42a", "role": "product identity and genome projection", "paths": ["src/modules/software/genome.ts"] },
+    { "repository": "hometradescompany-director/swarm-hub-control", "pullRequest": 3, "role": "Cloudflare adapter and Witness receipts (claimed)", "status": "inaccessible; unverified" }
+  ]
+}

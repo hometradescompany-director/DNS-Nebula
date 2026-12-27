@@ -10,7 +10,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "inspect": "npm run build --silent && node dist/cli.js --synthetic"
   },
   "devDependencies": {
     "@types/node": "22.19.11",

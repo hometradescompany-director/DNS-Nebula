@@ -33,6 +33,7 @@ test("bounded traversal detects cycles including cross edges", () => {
   assert.ok(traverse(edges, "a", now, 3, 5).cycles.some(cycle => cycle.join() === "b,c,b"));
   assert.equal(traverse(edges, "a", now, 1, 2).truncated, true);
   assert.throws(() => traverse(edges, "a", now, -1, 3));
+  assert.throws(() => traverse([...edges, edges[0]], "a", now, 3, 5));
 });
 
 test("DNS constraints, IDNA and logical coordinate overflow", () => {
@@ -48,7 +49,7 @@ test("DNS constraints, IDNA and logical coordinate overflow", () => {
 });
 
 test("typed TXT round trips and resolver never confers authority", async () => {
-  const record = { version: 1, type: "edge", id: "🌌".repeat(100), from: "a.invalid", to: "b.invalid", relation: "peer" };
+  const record = { version: 1, type: "edge", id: "🌌".repeat(100), from: "a.invalid", to: "b.invalid", relation: "peer", attributedTo: "a.invalid" };
   const txt = encodeTxt(record);
   assert.ok(txt.length > 1 && txt.every(c => Buffer.byteLength(c) <= 255));
   assert.deepEqual(decodeTxt(txt), record);
@@ -58,6 +59,15 @@ test("typed TXT round trips and resolver never confers authority", async () => {
   } }, "a.invalid"), [record]);
   assert.throws(() => decodeTxt(["x".repeat(256)]));
   assert.throws(() => encodeTxt({ version: 1, type: "manifest", url: "http://example.com", sha256: "a".repeat(64) }));
+  assert.throws(() => encodeTxt({ ...record, unexpected: true }));
+  assert.throws(() => encodeTxt({ ...record, expiresAt: "yesterday" }));
+});
+
+test("recursive coordinates represent a million logical positions without DNS records", () => {
+  const branching = 100;
+  assert.equal(branching ** 3, 1_000_000);
+  assert.equal(coordinateLabel({ version: 1, root: "node1.invalid", path: [99, 99, 99] }), "c-2r-2r-2r");
+  assert.equal(syntheticFederation().nodes.length, 9);
 });
 
 test("content-addressed manifests validate supplied bytes without fetching", () => {

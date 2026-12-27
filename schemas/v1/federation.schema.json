@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dns-nebula.invalid/schemas/v1/federation.schema.json",
+  "title": "DNS Nebula v1 federation",
+  "$ref": "#/$defs/constellation",
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["version", "id"],
+      "properties": { "version": { "const": 1 }, "id": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["version", "id", "from", "to", "type", "attributedTo"],
+      "properties": {
+        "version": { "const": 1 }, "id": { "type": "string", "minLength": 1 },
+        "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 }, "attributedTo": { "type": "string", "minLength": 1 },
+        "expiresAt": { "type": "string", "format": "date-time" }, "revokedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "coordinate": {
+      "type": "object", "required": ["version", "root", "path"],
+      "properties": {
+        "version": { "const": 1 }, "root": { "type": "string", "minLength": 1 },
+        "path": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 } }
+      },
+      "additionalProperties": false
+    },
+    "mandala": {
+      "type": "object", "required": ["version", "id", "centre", "coordinate", "children"],
+      "properties": {
+        "version": { "const": 1 }, "id": { "type": "string", "minLength": 1 },
+        "centre": { "type": "string", "minLength": 1 }, "coordinate": { "$ref": "#/$defs/coordinate" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/mandala" } }
+      },
+      "additionalProperties": false
+    },
+    "constellation": {
+      "type": "object", "required": ["version", "id", "nodes", "edges", "mandalas"],
+      "properties": {
+        "version": { "const": 1 }, "id": { "type": "string", "minLength": 1 },
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+        "mandalas": { "type": "array", "items": { "$ref": "#/$defs/mandala" } }
+      },
+      "additionalProperties": false
+    },
+    "witnessReceipt": {
+      "type": "object", "required": ["version", "id", "subject", "level", "issuer", "observedAt"],
+      "properties": {
+        "version": { "const": 1 }, "id": { "type": "string", "minLength": 1 },
+        "subject": { "type": "string", "minLength": 1 }, "issuer": { "type": "string", "minLength": 1 },
+        "level": { "enum": ["declared", "observed", "resolution", "identity", "authorized"] },
+        "observedAt": { "type": "string", "format": "date-time" }, "expiresAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" }, "evidence": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

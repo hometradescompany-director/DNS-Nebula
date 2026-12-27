@@ -18,6 +18,7 @@ export function traverse(edges: readonly Edge[], start: string, at: Date, maxDep
   if (!Number.isSafeInteger(maxDepth) || maxDepth < 0 || !Number.isSafeInteger(maxNodes) || maxNodes < 1) {
     throw new Error("Invalid traversal bounds");
   }
+  if (new Set(edges.map(edge => edge.id)).size !== edges.length) throw new Error("Duplicate edge ID");
   const sorted = edges.filter(edge => active(edge, at)).slice().sort((a, b) =>
     a.from.localeCompare(b.from, "en") || a.to.localeCompare(b.to, "en") || a.id.localeCompare(b.id, "en")
   );
