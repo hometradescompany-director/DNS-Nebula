@@ -14,6 +14,19 @@ export function domain(input: string): string {
   return ascii;
 }
 
+/** Canonical TXT owner name; permits underscore-prefixed service labels. */
+export function ownerName(input: string): string {
+  if (typeof input !== "string" || !input || /[\s/@\\:#?%]/u.test(input)) throw new Error("Invalid DNS owner name");
+  const relative = input.endsWith(".") ? input.slice(0, -1) : input;
+  const ascii = domainToASCII(relative).toLowerCase();
+  const labels = ascii.split(".");
+  if (!ascii || labels.some(label => label.length > 63 || !/^(?:_?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)$/u.test(label))) {
+    throw new Error("Invalid DNS owner label");
+  }
+  if (Buffer.byteLength(ascii) + 2 > 255) throw new Error("DNS owner exceeds wire limit");
+  return ascii;
+}
+
 export function discoveryName(input: string): string {
   const name = `_nebula.${domain(input)}`;
   if (Buffer.byteLength(name) + 2 > 255) throw new Error("Discovery name exceeds wire limit");
@@ -66,12 +79,19 @@ export function validateRecord(value: unknown): DiscoveryRecord {
     allowed = ["version", "type", "url", "sha256"];
   } else throw new Error("Invalid discovery record");
   if (Object.keys(r).some(key => !allowed.includes(key))) throw new Error("Unknown discovery field");
-  return value as DiscoveryRecord;
+  const record = value as DiscoveryRecord;
+  // Normalize graph identities; raw observed TXT chunks remain with the caller.
+  switch (record.type) {
+    case "node": return { ...record, id: domain(record.id) };
+    case "edge": return { ...record, from: domain(record.from), to: domain(record.to), attributedTo: domain(record.attributedTo) };
+    case "delegation": return { ...record, domain: domain(record.domain) };
+    case "manifest": return { ...record };
+  }
 }
 
 export function encodeTxt(record: DiscoveryRecord): string[] {
-  validateRecord(record);
-  const json = JSON.stringify(record).replace(/[^\x00-\x7e]/gu, c =>
+  const canonical = validateRecord(record);
+  const json = JSON.stringify(canonical).replace(/[^\x00-\x7e]/gu, c =>
     [...c].map(character => {
       const code = character.codePointAt(0)!;
       if (code <= 0xffff) return `\\u${code.toString(16).padStart(4, "0")}`;
@@ -80,13 +100,17 @@ export function encodeTxt(record: DiscoveryRecord): string[] {
     }).join("")
   );
   const chunks = json.match(/.{1,255}/gsu) ?? [];
-  if (Buffer.byteLength(json) + chunks.length > 65535) throw new Error("TXT record exceeds wire limit");
+  assertTxtChunks(chunks);
   return chunks;
 }
 
-export function decodeTxt(chunks: string[]): DiscoveryRecord {
-  if (!chunks.length || chunks.some(chunk => Buffer.byteLength(chunk) > 255)) throw new Error("Invalid TXT chunks");
+export function assertTxtChunks(chunks: readonly string[]): void {
+  if (!Array.isArray(chunks) || !chunks.length || chunks.some(chunk => typeof chunk !== "string" || Buffer.byteLength(chunk) > 255)) throw new Error("Invalid TXT chunks");
   if (chunks.reduce((total, chunk) => total + Buffer.byteLength(chunk) + 1, 0) > 65535) throw new Error("TXT record exceeds wire limit");
+}
+
+export function decodeTxt(chunks: string[]): DiscoveryRecord {
+  assertTxtChunks(chunks);
   return validateRecord(JSON.parse(chunks.join("")));
 }
 

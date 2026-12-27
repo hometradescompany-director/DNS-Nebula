@@ -1,3 +1,5 @@
+import { assertTxtChunks, ownerName } from "./dns.js";
+
 export interface DnsRecord {
   name: string;
   type: "TXT";
@@ -14,22 +16,23 @@ export interface Change {
   record: DnsRecord;
 }
 
-function canonical(record: DnsRecord): string {
+function canonical(record: DnsRecord): DnsRecord {
   if (!Number.isInteger(record.ttl) || record.ttl < 0 || record.ttl > 2147483647 ||
-      record.type !== "TXT" || !record.name || !record.value.length ||
-      record.value.some(chunk => Buffer.byteLength(chunk) > 255)) {
+      record.type !== "TXT") {
     throw new Error("Invalid inventory record");
   }
-  return JSON.stringify([record.name.toLowerCase(), record.type, record.ttl, record.value]);
+  assertTxtChunks(record.value);
+  return { name: ownerName(record.name), type: record.type, ttl: record.ttl, value: [...record.value] };
 }
 
 export function plan(current: readonly DnsRecord[], desired: readonly DnsRecord[]): { changes: Change[]; rollback: Change[] } {
   const toMap = (records: readonly DnsRecord[]): Map<string, DnsRecord> => {
     const map = new Map<string, DnsRecord>();
     for (const record of records) {
-      const key = canonical(record);
+      const normalized = canonical(record);
+      const key = JSON.stringify([normalized.name, normalized.type, normalized.ttl, normalized.value]);
       if (map.has(key)) throw new Error("Duplicate inventory record");
-      map.set(key, { name: record.name.toLowerCase(), type: record.type, ttl: record.ttl, value: [...record.value] });
+      map.set(key, normalized);
     }
     return map;
   };

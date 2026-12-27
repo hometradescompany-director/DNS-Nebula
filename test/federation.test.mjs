@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   active, coordinateLabel, decodeTxt, discoveryName, discover, domain, encodeTxt, inspect,
-  plan, reciprocal, syntheticFederation, traverse, verifyManifest
+  plan, reciprocal, syntheticFederation, traverse, verifyManifest, validateRecord, validateConstellation, ownerName, INSPECT_LIMITS
 } from "../dist/index.js";
 
 const now = new Date("2026-01-01T00:00:00Z");
@@ -20,7 +20,7 @@ test("nine synthetic nodes form 36 bilateral and 72 attributed directional decla
 
 test("expiry, revocation and reciprocal declarations remain separate from trust", () => {
   const [edge] = syntheticFederation().edges;
-  const reverse = { ...edge, id: "reverse", from: edge.to, to: edge.from };
+  const reverse = { ...edge, id: "reverse", from: edge.to, to: edge.from, attributedTo: edge.to };
   assert.ok(reciprocal(edge, [reverse], now));
   assert.equal(reciprocal(edge, [{ ...reverse, expiresAt: now.toISOString() }], now), false);
   assert.equal(reciprocal(edge, [{ ...reverse, revokedAt: now.toISOString() }], now), false);
@@ -86,4 +86,72 @@ test("plans are reproducible, non-mutating and have exact inverses", () => {
   assert.deepEqual(result.rollback.map(c => c.action), ["remove", "add"]);
   assert.deepEqual(result.rollback.map(c => c.record), [next, old]);
   assert.deepEqual(plan([old], [old]).changes, []);
+});
+
+
+test("reciprocal declarations require independent endpoint attribution and canonical identity", () => {
+  const forward = { version: 1, id: "forward", from: "BÜCHER.example", to: "PEER.invalid", type: "peer", attributedTo: "xn--bcher-kva.example" };
+  const reverse = { ...forward, id: "reverse", from: "peer.invalid", to: "xn--bcher-kva.example", attributedTo: "PEER.invalid" };
+  assert.equal(reciprocal(forward, [reverse], now), true);
+  assert.equal(reciprocal(forward, [{ ...reverse, attributedTo: forward.from }], now), false);
+  assert.equal(reciprocal({ ...forward, attributedTo: reverse.from }, [reverse], now), false);
+  assert.equal(reciprocal({ ...forward, to: forward.from }, [{ ...forward, id: "self", to: forward.from }], now), false);
+  assert.deepEqual(traverse([forward, reverse], "BÜCHER.example", now, 2, 2).nodes, ["xn--bcher-kva.example", "peer.invalid"]);
+});
+
+test("discovery records normalize domain identities without mutating the raw record", () => {
+  const raw = { version: 1, type: "edge", id: "source-id", from: "BÜCHER.example", to: "PEER.invalid", relation: "peer", attributedTo: "BÜCHER.example" };
+  const canonical = { ...raw, from: "xn--bcher-kva.example", to: "peer.invalid", attributedTo: "xn--bcher-kva.example" };
+  assert.deepEqual(validateRecord(raw), canonical);
+  assert.deepEqual(decodeTxt(encodeTxt(raw)), canonical);
+  assert.equal(raw.from, "BÜCHER.example");
+  assert.equal(validateRecord({ version: 1, type: "node", id: "BÜCHER.example" }).id, "xn--bcher-kva.example");
+  assert.equal(validateRecord({ version: 1, type: "delegation", domain: "PEER.invalid" }).domain, "peer.invalid");
+});
+
+test("constellation projection preserves ancestry, unique canonical IDs and bounded containment", () => {
+  const good = syntheticFederation();
+  good.nodes[0].id = "NODE1.invalid";
+  assert.equal(validateConstellation(good).nodes[0].id, "node1.invalid");
+  assert.equal(good.nodes[0].id, "NODE1.invalid");
+  for (const mutate of [
+    f => { f.mandalas[0].children[0].coordinate.root = "node2.invalid"; },
+    f => { f.mandalas[0].coordinate.path = [2]; f.mandalas[0].children[0].coordinate.path = [1, 5]; },
+    f => { f.mandalas[0].children[0].coordinate.path = []; },
+    f => { f.mandalas[0].children[0].centre = "unknown.invalid"; },
+    f => { f.nodes.push({ version: 1, id: "NODE1.invalid" }); },
+    f => { f.edges[0].to = "unknown.invalid"; },
+    f => { f.mandalas[0].children.push(f.mandalas[0]); },
+    f => { f.mandalas[0].children.push({ ...f.mandalas[0].children[0], id: "duplicate-coordinate" }); },
+    f => { f.mandalas[0].children.push({ ...f.mandalas[0].children[0], coordinate: { version: 1, root: "node1.invalid", path: [2] } }); },
+    f => { f.mandalas[0].children[0].coordinate.path = Array(INSPECT_LIMITS.coordinateDepth + 1).fill(0); },
+  ]) {
+    const f = syntheticFederation(); mutate(f); assert.throws(() => inspect(f));
+  }
+  const deep = syntheticFederation();
+  let parent = deep.mandalas[0];
+  for (let depth = 1; depth <= INSPECT_LIMITS.depth + 1; depth++) {
+    const child = { version: 1, id: `depth-${depth}`, centre: "node2.invalid", coordinate: { version: 1, root: "node1.invalid", path: Array(depth).fill(0) }, children: [] };
+    parent.children = [child]; parent = child;
+  }
+  assert.throws(() => inspect(deep), /limits/);
+  const independent = syntheticFederation();
+  independent.mandalas.push({ version: 1, id: "independent", centre: "node2.invalid", coordinate: { version: 1, root: "node2.invalid", path: [] }, children: [] });
+  assert.match(inspect(independent), /Mandala independent/);
+});
+
+test("planner canonicalizes owner names and rejects malformed names and TXT wire overflow", () => {
+  const record = { name: "_NEBULA.BÜCHER.example.", type: "TXT", ttl: 60, value: ["test"] };
+  const canonical = { ...record, name: "_nebula.xn--bcher-kva.example" };
+  assert.equal(ownerName(record.name), canonical.name);
+  assert.deepEqual(plan([record], [canonical]).changes, []);
+  assert.deepEqual(plan([], [record]).changes[0].record, canonical);
+  assert.equal(record.name, "_NEBULA.BÜCHER.example.");
+  assert.throws(() => plan([record, canonical], []), /Duplicate/);
+  for (const name of ["not a dns name", "_nebula..example", "_nebula.example..", "a".repeat(64) + ".invalid", "_nebula.-bad.invalid", "x_y.invalid", Array(5).fill("a".repeat(63)).join(".")]) {
+    assert.throws(() => plan([], [{ ...record, name }]));
+  }
+  assert.throws(() => plan([], [{ ...record, value: ["é".repeat(128)] }]));
+  assert.throws(() => plan([], [{ ...record, value: Array(256).fill("x".repeat(255)) }]), /wire limit/);
+  assert.equal(plan([], [{ ...record, value: Array(255).fill("x".repeat(255)) }]).changes.length, 1);
 });
